@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porsche Sales Dashboard</title>
+<style>
+  :root{
+    color-scheme: light;
+    --surface-1:#fcfcfb;
+    --page-plane:#f9f9f7;
+    --text-primary:#0b0b0b;
+    --text-secondary:#52514e;
+    --text-muted:#898781;
+    --grid:#e1e0d9;
+    --baseline:#c3c2b7;
+    --border:rgba(11,11,11,0.10);
+    --series-1:#2a78d6;      /* sequential blue */
+    --series-1-100:#cde2fb;
+    --series-1-450:#2a78d6;
+    --series-1-650:#104281;
+    --status-good:#0ca30c;
+    --status-good-bg:#e6f5e6;
+    --status-warning:#fab219;
+    --status-warning-bg:#fff6e0;
+    --status-critical:#d03b3b;
+    --status-critical-bg:#fceaea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --surface-1:#1a1a19;
+      --page-plane:#0d0d0d;
+      --text-primary:#ffffff;
+      --text-secondary:#c3c2b7;
+      --text-muted:#898781;
+      --grid:#2c2c2a;
+      --baseline:#383835;
+      --border:rgba(255,255,255,0.10);
+      --series-1:#3987e5;
+      --series-1-100:#184f95;
+      --series-1-450:#3987e5;
+      --series-1-650:#9ec5f4;
+      --status-good:#0ca30c;
+      --status-good-bg:#123312;
+      --status-warning:#fab219;
+      --status-warning-bg:#3a2c08;
+      --status-critical:#e66767;
+      --status-critical-bg:#3a1414;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --surface-1:#1a1a19;
+    --page-plane:#0d0d0d;
+    --text-primary:#ffffff;
+    --text-secondary:#c3c2b7;
+    --text-muted:#898781;
+    --grid:#2c2c2a;
+    --baseline:#383835;
+    --border:rgba(255,255,255,0.10);
+    --series-1:#3987e5;
+    --series-1-100:#184f95;
+    --series-1-450:#3987e5;
+    --series-1-650:#9ec5f4;
+    --status-good:#0ca30c;
+    --status-good-bg:#123312;
+    --status-warning:#fab219;
+    --status-warning-bg:#3a2c08;
+    --status-critical:#e66767;
+    --status-critical-bg:#3a1414;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page-plane);
+    color:var(--text-primary);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 24px 60px;}
+
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .crest{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--series-1-650),var(--series-1));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;letter-spacing:-0.5px;flex-shrink:0;}
+  h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-0.2px;}
+  .subtitle{color:var(--text-secondary);font-size:13px;margin-top:2px;}
+  .meta-pill{font-size:12px;color:var(--text-secondary);background:var(--surface-1);border:1px solid var(--border);border-radius:999px;padding:6px 12px;white-space:nowrap;}
+
+  .theme-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);background:var(--surface-1);border:1px solid var(--border);border-radius:999px;padding:4px 4px;}
+  .theme-toggle button{border:none;background:transparent;color:var(--text-secondary);font:inherit;padding:5px 10px;border-radius:999px;cursor:pointer;}
+  .theme-toggle button.active{background:var(--series-1);color:#fff;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px;}
+  .kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 16px 14px;}
+  .kpi .label{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;font-weight:600;}
+  .kpi .value{font-size:23px;font-weight:700;margin-top:6px;letter-spacing:-0.3px;}
+  .kpi .sub{font-size:12px;color:var(--text-secondary);margin-top:3px;}
+
+  .grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px;align-items:stretch;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+
+  .card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:20px 20px 16px;position:relative;}
+  .card h2{font-size:14.5px;font-weight:700;margin:0 0 2px;}
+  .card .card-sub{font-size:12px;color:var(--text-secondary);margin:0 0 14px;}
+
+  .bar-row{display:flex;align-items:center;gap:10px;margin:9px 0;}
+  .bar-label{width:150px;flex-shrink:0;font-size:12.5px;color:var(--text-secondary);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{flex:1;position:relative;height:16px;background:var(--grid);border-radius:4px;overflow:hidden;}
+  .bar-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:var(--series-1);transition:filter .15s;}
+  .bar-fill:hover{filter:brightness(1.08);}
+  .bar-value{width:96px;flex-shrink:0;font-size:12.5px;font-weight:600;color:var(--text-primary);text-align:left;font-variant-numeric:tabular-nums;}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-top:10px;}
+  .legend .item{display:flex;align-items:center;gap:6px;}
+  .legend .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  th{text-align:right;color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;padding:6px 4px 10px;border-bottom:1px solid var(--grid);}
+  th:first-child{text-align:left;}
+  td{padding:9px 4px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums;color:var(--text-primary);}
+  td:first-child{text-align:left;font-weight:600;font-variant-numeric:normal;}
+  tr:last-child td{border-bottom:none;}
+  .muted{color:var(--text-secondary);font-weight:400 !important;}
+
+  .status-stack{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;margin-top:6px;}
+  .status-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#fff;min-width:0;}
+  .status-detail{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+  .status-group{}
+  .status-group-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin-bottom:5px;}
+  .status-group-head .swatch{width:9px;height:9px;border-radius:50%;}
+  .status-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);background:var(--page-plane);border:1px solid var(--border);border-radius:999px;padding:3px 9px;margin:2px 4px 0 0;}
+  .status-chip b{color:var(--text-primary);font-variant-numeric:tabular-nums;}
+
+  svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+  .axis-label{fill:var(--text-muted);font-size:10.5px;}
+  .grid-line{stroke:var(--grid);stroke-width:1;}
+  .base-line{stroke:var(--baseline);stroke-width:1;}
+  .trend-line{fill:none;stroke:var(--series-1);stroke-width:2;}
+  .trend-area{fill:var(--series-1);opacity:0.08;}
+  .trend-dot{fill:var(--surface-1);stroke:var(--series-1);stroke-width:2;}
+  .trend-dot-hit{fill:transparent;cursor:pointer;}
+
+  .tooltip{position:absolute;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:12px;padding:7px 10px;border-radius:8px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,-100%);transition:opacity .08s;white-space:nowrap;z-index:20;}
+  .tooltip b{font-weight:700;}
+  .tooltip .tt-row{display:flex;gap:10px;justify-content:space-between;}
+
+  footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-muted);line-height:1.6;}
+
+  @media (max-width: 980px){
+    .kpi-row{grid-template-columns:repeat(3,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+    .grid-3{grid-template-columns:1fr;}
+  }
+  @media (max-width: 560px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .bar-label{width:100px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="crest">P</div>
+      <div>
+        <h1>Porsche Sales Dashboard</h1>
+        <div class="subtitle">Análise de vendas &middot; 100 transações &middot; dados sanitizados</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="meta-pill" id="periodPill">carregando…</span>
+      <div class="theme-toggle" id="themeToggle">
+        <button data-mode="light">Claro</button>
+        <button data-mode="dark">Escuro</button>
+        <button data-mode="auto" class="active">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-row" id="kpiRow"></section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Receita por trimestre</h2>
+      <p class="card-sub">Somente vendas com data válida &middot; passe o mouse para ver o detalhe</p>
+      <div id="trendChart" style="position:relative;"></div>
+    </div>
+    <div class="card">
+      <h2>Status de entrega</h2>
+      <p class="card-sub">100 pedidos agrupados por situação</p>
+      <div id="statusChart"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Desempenho por linha de modelo</h2>
+      <p class="card-sub">Unidades, receita e ticket médio por família Porsche</p>
+      <div id="familyTable"></div>
+    </div>
+    <div class="card">
+      <h2>Forma de pagamento</h2>
+      <p class="card-sub">Unidades por método &middot; ordenado por volume</p>
+      <div id="paymentChart"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Top vendedores</h2>
+      <p class="card-sub">Ranking por receita gerada</p>
+      <div id="salesChart"></div>
+    </div>
+    <div class="card">
+      <h2>Top estados (EUA)</h2>
+      <p class="card-sub">Ranking por unidades vendidas</p>
+      <div id="stateChart"></div>
+    </div>
+  </section>
+
+  <footer id="footerNote"></footer>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = __DATA_JSON__;
+
+const fmtUSD = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtUSDk = n => n >= 1000000 ? '$'+(n/1000000).toFixed(2)+'M' : '$'+Math.round(n/1000)+'k';
+const fmtNum = n => Math.round(n).toLocaleString('en-US');
+const fmtPct = n => (n*100).toFixed(0)+'%';
+
+const tooltip = document.getElementById('tooltip');
+function showTip(x, y, html){
+  tooltip.innerHTML = html;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = (y - 10) + 'px';
+  tooltip.style.opacity = 1;
+}
+function hideTip(){ tooltip.style.opacity = 0; }
+
+// ---------- KPI row ----------
+function renderKPIs(){
+  const k = DATA.kpi;
+  const items = [
+    {label:'Receita total', value: fmtUSDk(k.total_revenue), sub: k.units+' unidades vendidas'},
+    {label:'Ticket médio', value: fmtUSD(k.avg_price), sub: 'por veículo'},
+    {label:'Taxa de entrega', value: fmtPct(k.delivered_rate), sub: k.delivered_units+' entregues'},
+    {label:'Cancelamentos', value: fmtPct(k.cancelled_rate), sub: k.cancelled_units+' pedidos'},
+    {label:'Km médio', value: fmtNum(k.avg_mileage)+' mi', sub: 'na venda'},
+    {label:'Vendedores ativos', value: k.distinct_salespeople, sub: k.distinct_states+' estados atendidos'},
+  ];
+  const row = document.getElementById('kpiRow');
+  row.innerHTML = items.map(it => `
+    <div class="kpi">
+      <div class="label">${it.label}</div>
+      <div class="value">${it.value}</div>
+      <div class="sub">${it.sub}</div>
+    </div>`).join('');
+}
+
+// ---------- Generic horizontal bar chart ----------
+function renderBarList(containerId, rows, opts){
+  const max = Math.max(...rows.map(r => opts.value(r)));
+  const el = document.getElementById(containerId);
+  el.innerHTML = rows.map((r,i) => {
+    const v = opts.value(r);
+    const pct = max ? (v/max*100) : 0;
+    return `
+    <div class="bar-row" data-idx="${i}">
+      <div class="bar-label" title="${opts.label(r)}">${opts.label(r)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-value">${opts.valueLabel(r)}</div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.bar-row').forEach(rowEl => {
+    const i = +rowEl.dataset.idx;
+    const r = rows[i];
+    rowEl.addEventListener('mousemove', (e) => {
+      showTip(e.clientX + window.scrollX, e.clientY + window.scrollY, opts.tooltip(r));
+    });
+    rowEl.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// ---------- Trend line chart (SVG) ----------
+function renderTrend(){
+  const data = DATA.trend;
+  const W = 620, H = 220, PAD_L = 54, PAD_R = 16, PAD_T = 16, PAD_B = 28;
+  const plotW = W - PAD_L - PAD_R, plotH = H - PAD_T - PAD_B;
+  const maxRev = Math.max(...data.map(d => d.revenue));
+  const yMax = Math.ceil(maxRev / 200000) * 200000;
+
+  const x = i => PAD_L + (i/(data.length-1)) * plotW;
+  const y = v => PAD_T + plotH - (v/yMax) * plotH;
+
+  let gridLines = '';
+  const steps = 4;
+  for(let s=0; s<=steps; s++){
+    const v = yMax/steps*s;
+    const yy = y(v);
+    gridLines += `<line class="grid-line" x1="${PAD_L}" x2="${W-PAD_R}" y1="${yy}" y2="${yy}"/>`;
+    gridLines += `<text class="axis-label" x="${PAD_L-8}" y="${yy+3}" text-anchor="end">${fmtUSDk(v)}</text>`;
+  }
+
+  let xLabels = '';
+  const labelStep = Math.ceil(data.length / 6);
+  data.forEach((d,i) => {
+    if(i % labelStep === 0){
+      xLabels += `<text class="axis-label" x="${x(i)}" y="${H-8}" text-anchor="middle">${d.quarter}</text>`;
+    }
+  });
+  const lastIdx = data.length - 1;
+  if(lastIdx % labelStep !== 0){
+    xLabels += `<text class="axis-label" x="${x(lastIdx)}" y="${H-8}" text-anchor="middle">${data[lastIdx].quarter}</text>`;
+  }
+
+  const linePath = data.map((d,i) => (i===0?'M':'L') + x(i).toFixed(1) + ',' + y(d.revenue).toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${x(data.length-1).toFixed(1)},${(PAD_T+plotH).toFixed(1)} L${x(0).toFixed(1)},${(PAD_T+plotH).toFixed(1)} Z`;
+
+  let dots = '';
+  data.forEach((d,i) => {
+    dots += `<circle class="trend-dot" cx="${x(i).toFixed(1)}" cy="${y(d.revenue).toFixed(1)}" r="3.5"/>`;
+    dots += `<circle class="trend-dot-hit" data-idx="${i}" cx="${x(i).toFixed(1)}" cy="${y(d.revenue).toFixed(1)}" r="10"/>`;
+  });
+
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="overflow:visible;">
+    ${gridLines}
+    <line class="base-line" x1="${PAD_L}" x2="${W-PAD_R}" y1="${PAD_T+plotH}" y2="${PAD_T+plotH}"/>
+    <path class="trend-area" d="${areaPath}"/>
+    <path class="trend-line" d="${linePath}"/>
+    ${dots}
+    ${xLabels}
+  </svg>`;
+  const container = document.getElementById('trendChart');
+  container.innerHTML = svg;
+
+  container.querySelectorAll('.trend-dot-hit').forEach(dot => {
+    dot.addEventListener('mousemove', (e) => {
+      const i = +dot.dataset.idx;
+      const d = data[i];
+      showTip(e.clientX + window.scrollX, e.clientY + window.scrollY,
+        `<div class="tt-row"><span>${d.quarter}</span></div>
+         <div class="tt-row"><span>Receita</span><b>&nbsp;${fmtUSD(d.revenue)}</b></div>
+         <div class="tt-row"><span>Unidades</span><b>&nbsp;${d.units}</b></div>`);
+    });
+    dot.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// ---------- Delivery status stacked bar ----------
+function renderStatus(){
+  const b = DATA.bucket_counts;
+  const total = b.good + b.warning + b.critical;
+  const order = [
+    {key:'good', label:'Entregue', color:'var(--status-good)'},
+    {key:'warning', label:'Em andamento', color:'var(--status-warning)'},
+    {key:'critical', label:'Cancelado', color:'var(--status-critical)'},
+  ];
+  const segs = order.map(o => {
+    const n = b[o.key] || 0;
+    const pct = n/total*100;
+    return `<div class="status-seg" style="width:${pct}%;background:${o.color};color:${o.key==='warning'?'#3a2c08':'#fff'}" data-key="${o.key}">${pct>=9? Math.round(pct)+'%':''}</div>`;
+  }).join('');
+
+  const legend = order.map(o => `
+    <div class="item"><span class="dot" style="background:${o.color}"></span>${o.label} · <b>${b[o.key]||0}</b></div>
+  `).join('');
+
+  const detailGroups = order.map(o => {
+    const items = (DATA.detail_map[o.key]||[]).sort((a,b)=>b.n-a.n);
+    const chips = items.map(it => `<span class="status-chip">${it.status} <b>${it.n}</b></span>`).join('');
+    return `<div class="status-group">
+      <div class="status-group-head"><span class="swatch" style="background:${o.color}"></span>${o.label} — ${b[o.key]||0} pedidos</div>
+      <div>${chips}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('statusChart').innerHTML = `
+    <div class="status-stack">${segs}</div>
+    <div class="legend">${legend}</div>
+    <div class="status-detail">${detailGroups}</div>
+  `;
+}
+
+// ---------- Family performance table ----------
+function renderFamilyTable(){
+  const rows = DATA.family;
+  const html = `
+    <table>
+      <thead><tr><th>Modelo</th><th>Unidades</th><th>Receita</th><th>Ticket médio</th><th>Km médio</th></tr></thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td>${r.family}</td>
+            <td>${fmtNum(r.units)}</td>
+            <td>${fmtUSD(r.revenue)}</td>
+            <td class="muted">${fmtUSD(r.avg_price)}</td>
+            <td class="muted">${fmtNum(r.avg_mileage)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+  document.getElementById('familyTable').innerHTML = html;
+}
+
+// ---------- Payment method bar ----------
+function renderPayment(){
+  renderBarList('paymentChart', DATA.payment, {
+    label: r => r.method,
+    value: r => r.n,
+    valueLabel: r => r.n + ' un.',
+    tooltip: r => `<div class="tt-row"><span>${r.method}</span></div><div class="tt-row"><span>Unidades</span><b>&nbsp;${r.n}</b></div><div class="tt-row"><span>% do total</span><b>&nbsp;${fmtPct(r.n/DATA.kpi.units)}</b></div>`
+  });
+}
+
+// ---------- Salespeople bar ----------
+function renderSales(){
+  renderBarList('salesChart', DATA.salespeople, {
+    label: r => r.salesperson_clean,
+    value: r => r.revenue,
+    valueLabel: r => fmtUSDk(r.revenue),
+    tooltip: r => `<div class="tt-row"><span>${r.salesperson_clean}</span></div><div class="tt-row"><span>Receita</span><b>&nbsp;${fmtUSD(r.revenue)}</b></div><div class="tt-row"><span>Unidades</span><b>&nbsp;${r.units}</b></div>`
+  });
+}
+
+// ---------- States bar ----------
+function renderStates(){
+  renderBarList('stateChart', DATA.states, {
+    label: r => r.StateSanitized,
+    value: r => r.units,
+    valueLabel: r => r.units + ' un.',
+    tooltip: r => `<div class="tt-row"><span>${r.StateSanitized}</span></div><div class="tt-row"><span>Unidades</span><b>&nbsp;${r.units}</b></div><div class="tt-row"><span>Receita</span><b>&nbsp;${fmtUSD(r.revenue)}</b></div>`
+  });
+}
+
+function renderFooter(){
+  const k = DATA.kpi;
+  document.getElementById('periodPill').textContent = '2024 – 2027 · ' + k.units + ' vendas';
+  document.getElementById('footerNote').innerHTML =
+    `Fonte: planilha de vendas Porsche fornecida pelo usuário (dados sanitizados a partir da base bruta — ` +
+    `${k.invalid_dates} registros com data inválida no original foram excluídos apenas do gráfico de tendência; nomes de vendedores foram normalizados). ` +
+    `Dashboard gerado em ${new Date().toISOString().slice(0,10)} para fins de análise.`;
+}
+
+// ---------- Theme toggle ----------
+function initTheme(){
+  const toggle = document.getElementById('themeToggle');
+  toggle.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggle.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.mode;
+      if(mode === 'auto'){ document.documentElement.removeAttribute('data-theme'); }
+      else { document.documentElement.setAttribute('data-theme', mode); }
+    });
+  });
+}
+
+renderKPIs();
+renderTrend();
+renderStatus();
+renderFamilyTable();
+renderPayment();
+renderSales();
+renderStates();
+renderFooter();
+initTheme();
+</script>
+</body>
+</html>

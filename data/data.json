@@ -1,0 +1,317 @@
+{
+  "kpi": {
+    "total_revenue": 12827800.5,
+    "units": 100,
+    "avg_price": 128278.005,
+    "avg_mileage": 11422.1,
+    "delivered_units": 41,
+    "cancelled_units": 7,
+    "in_progress_units": 52,
+    "distinct_salespeople": 70,
+    "distinct_states": 33,
+    "invalid_dates": 24,
+    "delivered_rate": 0.41,
+    "cancelled_rate": 0.07
+  },
+  "trend": [
+    {
+      "quarter": "2024Q1",
+      "revenue": 235000.0,
+      "units": 1
+    },
+    {
+      "quarter": "2024Q2",
+      "revenue": 365750.0,
+      "units": 3
+    },
+    {
+      "quarter": "2024Q3",
+      "revenue": 522500.5,
+      "units": 5
+    },
+    {
+      "quarter": "2024Q4",
+      "revenue": 315800.0,
+      "units": 2
+    },
+    {
+      "quarter": "2025Q1",
+      "revenue": 482150.0,
+      "units": 5
+    },
+    {
+      "quarter": "2025Q2",
+      "revenue": 302300.0,
+      "units": 3
+    },
+    {
+      "quarter": "2025Q3",
+      "revenue": 623350.0,
+      "units": 5
+    },
+    {
+      "quarter": "2025Q4",
+      "revenue": 759700.0,
+      "units": 6
+    },
+    {
+      "quarter": "2026Q1",
+      "revenue": 806200.0,
+      "units": 8
+    },
+    {
+      "quarter": "2026Q2",
+      "revenue": 1273400.0,
+      "units": 9
+    },
+    {
+      "quarter": "2026Q3",
+      "revenue": 825200.0,
+      "units": 7
+    },
+    {
+      "quarter": "2026Q4",
+      "revenue": 996350.0,
+      "units": 7
+    },
+    {
+      "quarter": "2027Q1",
+      "revenue": 441100.0,
+      "units": 5
+    },
+    {
+      "quarter": "2027Q2",
+      "revenue": 629100.0,
+      "units": 4
+    },
+    {
+      "quarter": "2027Q3",
+      "revenue": 637100.0,
+      "units": 5
+    },
+    {
+      "quarter": "2027Q4",
+      "revenue": 271700.0,
+      "units": 1
+    }
+  ],
+  "family": [
+    {
+      "family": "911",
+      "units": 23,
+      "revenue": 4272700.0,
+      "avg_price": 185769.5652173913,
+      "avg_mileage": 5927.04347826087
+    },
+    {
+      "family": "Taycan",
+      "units": 16,
+      "revenue": 2334700.5,
+      "avg_price": 145918.78125,
+      "avg_mileage": 2544.4375
+    },
+    {
+      "family": "Cayenne",
+      "units": 18,
+      "revenue": 2078650.0,
+      "avg_price": 115480.55555555556,
+      "avg_mileage": 12858.166666666666
+    },
+    {
+      "family": "Panamera",
+      "units": 14,
+      "revenue": 1498450.0,
+      "avg_price": 107032.14285714286,
+      "avg_mileage": 22664.428571428572
+    },
+    {
+      "family": "Macan",
+      "units": 17,
+      "revenue": 1338350.0,
+      "avg_price": 78726.4705882353,
+      "avg_mileage": 14122.235294117647
+    },
+    {
+      "family": "718 Boxster/Cayman",
+      "units": 12,
+      "revenue": 1304950.0,
+      "avg_price": 108745.83333333333,
+      "avg_mileage": 14695.833333333334
+    }
+  ],
+  "bucket_counts": {
+    "warning": 52,
+    "good": 41,
+    "critical": 7
+  },
+  "detail_map": {
+    "critical": [
+      {
+        "status": "Cancelled",
+        "n": 7
+      }
+    ],
+    "good": [
+      {
+        "status": "Delivered",
+        "n": 41
+      }
+    ],
+    "warning": [
+      {
+        "status": "Awaiting Delivery",
+        "n": 5
+      },
+      {
+        "status": "Awaiting Pickup",
+        "n": 4
+      },
+      {
+        "status": "Awaiting Review",
+        "n": 1
+      },
+      {
+        "status": "In Transit",
+        "n": 15
+      },
+      {
+        "status": "Pending",
+        "n": 17
+      },
+      {
+        "status": "Pending Approval",
+        "n": 4
+      },
+      {
+        "status": "Pending Review",
+        "n": 2
+      },
+      {
+        "status": "Shipped",
+        "n": 4
+      }
+    ]
+  },
+  "payment": [
+    {
+      "method": "Wire Transfer",
+      "n": 26
+    },
+    {
+      "method": "Credit Card",
+      "n": 15
+    },
+    {
+      "method": "Financing",
+      "n": 13
+    },
+    {
+      "method": "Cash",
+      "n": 12
+    },
+    {
+      "method": "Bank Transfer",
+      "n": 10
+    },
+    {
+      "method": "Lease",
+      "n": 10
+    },
+    {
+      "method": "Crypto Payment",
+      "n": 6
+    },
+    {
+      "method": "Debit Card",
+      "n": 4
+    },
+    {
+      "method": "ACH Payment",
+      "n": 4
+    }
+  ],
+  "salespeople": [
+    {
+      "salesperson_clean": "Peter Lane",
+      "units": 2,
+      "revenue": 519000.0
+    },
+    {
+      "salesperson_clean": "Karen Diaz",
+      "units": 2,
+      "revenue": 494000.0
+    },
+    {
+      "salesperson_clean": "Rachel Turner",
+      "units": 2,
+      "revenue": 369800.0
+    },
+    {
+      "salesperson_clean": "Steve Ross",
+      "units": 2,
+      "revenue": 361400.0
+    },
+    {
+      "salesperson_clean": "Diana Long",
+      "units": 2,
+      "revenue": 351600.0
+    },
+    {
+      "salesperson_clean": "Peter Ford",
+      "units": 2,
+      "revenue": 337800.0
+    },
+    {
+      "salesperson_clean": "Steve Gray",
+      "units": 2,
+      "revenue": 315250.0
+    },
+    {
+      "salesperson_clean": "Megan Reed",
+      "units": 2,
+      "revenue": 307000.0
+    }
+  ],
+  "states": [
+    {
+      "StateSanitized": "CA",
+      "units": 16,
+      "revenue": 1973350.0
+    },
+    {
+      "StateSanitized": "TX",
+      "units": 14,
+      "revenue": 2023400.5
+    },
+    {
+      "StateSanitized": "AZ",
+      "units": 7,
+      "revenue": 695950.0
+    },
+    {
+      "StateSanitized": "FL",
+      "units": 6,
+      "revenue": 566600.0
+    },
+    {
+      "StateSanitized": "NC",
+      "units": 5,
+      "revenue": 510100.0
+    },
+    {
+      "StateSanitized": "NV",
+      "units": 4,
+      "revenue": 643400.0
+    },
+    {
+      "StateSanitized": "OH",
+      "units": 4,
+      "revenue": 523850.0
+    },
+    {
+      "StateSanitized": "GA",
+      "units": 3,
+      "revenue": 434800.0
+    }
+  ]
+}
